@@ -17,8 +17,10 @@ import com.ankit.student_api.dto.StudentRequest;
 import com.ankit.student_api.dto.StudentResponse;
 import com.ankit.student_api.model.Student;
 import com.ankit.student_api.service.StudentService;
-
+import org.springframework.data.domain.Page;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 
@@ -52,6 +54,40 @@ public class StudentController {
         return ResponseEntity.created(location).body(student);
     }
 
+    @GetMapping("/age-greater-than/{age}")
+    public ResponseEntity<List<StudentResponse>> ageGreaterThan(@PathVariable int age) {
+        return ResponseEntity.ok(studentService.getStudentsByAgeGreaterThan(age));
+    }
+     @GetMapping("/students/adults/{age}")
+    public ResponseEntity<List<StudentResponse>> adultStudents(@PathVariable int age) {
+        return ResponseEntity.ok(studentService.getAdultStudents(age));
+    }
+     @GetMapping("/find-by-course-name/{course}")
+    public ResponseEntity<List<StudentResponse>> findByCourseName(@PathVariable String course) {
+        return ResponseEntity.ok(studentService.getStudentsByCourseName(course));
+    }
+     @GetMapping("/find-by-student-name/{name}")
+    public ResponseEntity<List<StudentResponse>> findByStudentName(@PathVariable String name) {
+        return ResponseEntity.ok(studentService.getStudentsByName(name));
+    }
+     @GetMapping("/find-by-native-age/{age}")
+    public ResponseEntity<List<StudentResponse>> findStudentByNativeAge(@PathVariable int age) {
+        return ResponseEntity.ok(studentService.getStudentsByNativeAge(age));
+    }
+    @GetMapping("/students/page-{page}/size-{size}")
+    public ResponseEntity<Page<StudentResponse>> getStudentsPaginated(@PathVariable int page, @PathVariable  int size){
+        return ResponseEntity.ok(studentService.getStudentsPaginated(page, size));
+    }
+    @GetMapping("/students/sorted/page-{page}/size-{size}")
+    public ResponseEntity<Page<StudentResponse>> getStudentsPaginatedAndSorted(@PathVariable int page, @PathVariable int size) {
+        return ResponseEntity.ok(studentService.getStudentsPaginatedAndSorted(page, size));
+    }
+    @GetMapping("/students/sorted-by-age")
+    public ResponseEntity<List<StudentResponse>> getStudentsSortedByAge(){
+        return ResponseEntity.ok(studentService.getStudentsSortedByAge());
+    }
+
+    
     @PutMapping("/students/{id}")
     public ResponseEntity<StudentResponse> updateStudent(
          @PathVariable Long id,

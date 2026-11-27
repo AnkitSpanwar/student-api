@@ -2,19 +2,23 @@ package com.ankit.student_api.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.ankit.student_api.dto.CourseResponse;
 import com.ankit.student_api.dto.StudentRequest;
 import com.ankit.student_api.dto.StudentResponse;
-import com.ankit.student_api.dto.CourseResponse;
 import com.ankit.student_api.model.Course;
 import com.ankit.student_api.model.Department;
 import com.ankit.student_api.model.Student;
+import com.ankit.student_api.repository.CourseRepository;
 import com.ankit.student_api.repository.DepartmentRepository;
 import com.ankit.student_api.repository.StudentRepository;
-import com.ankit.student_api.repository.CourseRepository;
 @Service
 public class StudentService{
     private final StudentRepository studentRepository;
@@ -54,6 +58,55 @@ public class StudentService{
         .map(this::convertToStudentResponse)
         .toList();
     }
+    
+    public Page<StudentResponse> getStudentsPaginated(int page, int size)
+    {
+        Pageable pageable=PageRequest.of(page,size);
+        Page<Student> studentPage=studentRepository.findAll(pageable);
+        return studentPage.map(this::convertToStudentResponse);
+    }
+    public Page<StudentResponse> getStudentsPaginatedAndSorted(int page, int size)
+    {
+        Pageable pageable = PageRequest.of(page,size,Sort.by("age").descending().and(Sort.by("id").ascending()));
+        Page<Student> studentPage =studentRepository.findAll(pageable);
+        return studentPage.map(this::convertToStudentResponse);
+    }
+
+    public List<StudentResponse> getStudentsByAgeGreaterThan(int age)
+    {
+        return studentRepository.findByAgeGreaterThan(age)
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
+    public List<StudentResponse> getStudentsByNativeAge(int age)
+    {
+        return studentRepository.findStudentByNativeAge(age)
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
+     public List<StudentResponse> getAdultStudents(int age)
+    {
+        return studentRepository.findAdultStudents(age)
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
+     public List<StudentResponse> getStudentsByCourseName(String course)
+    {
+        return studentRepository.findByCourse(course)
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
+    public List<StudentResponse> getStudentsByName(String name)
+    {
+        return studentRepository.findByName(name)
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
     public StudentResponse updateStudent(Long Id,Student updatedStudent){
         Student existingStudent = studentRepository.findById(Id)
         .orElseThrow(() -> new ResponseStatusException(
@@ -77,6 +130,16 @@ public class StudentService{
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Student not found"));
                 return convertToStudentResponse(student);
     }
+    
+    public List<StudentResponse> getStudentsSortedByAge(){
+        Sort sort=Sort.by("age").descending()
+        .and(Sort.by("name").ascending());
+        return studentRepository.findAll(sort)
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
+
 
     public StudentResponse convertToStudentResponse(Student student) {
         StudentResponse response = new StudentResponse();
