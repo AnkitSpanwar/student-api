@@ -18,6 +18,6 @@ public class BookingController {
     public ResponseEntity<BookingRequest> createBooking(
             @Valid @RequestBody BookingRequest request) {
 
-        return ResponseEntity.ok(request);
+            return ResponseEntity.ok(request);
     }
 }

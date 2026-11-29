@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,7 +27,7 @@ public class Student{
     private int age;
     @NotBlank 
     private String course;
-    @ManyToOne 
+    @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name="department_id")
     private Department department;
     @ManyToMany 

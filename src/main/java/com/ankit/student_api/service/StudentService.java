@@ -2,12 +2,13 @@ package com.ankit.student_api.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.ankit.student_api.dto.CourseResponse;
@@ -25,11 +26,13 @@ public class StudentService{
     private final DepartmentRepository departmentRepository;
     private final CourseRepository courseRepository;
 
-    public StudentService(StudentRepository studentRepository,DepartmentRepository departmentRepository,CourseRepository courseRepository) {
+    public StudentService(StudentRepository studentRepository,DepartmentRepository departmentRepository,CourseRepository courseRepository,CourseService courseService) {
         this.studentRepository=studentRepository;
         this.departmentRepository=departmentRepository;
         this.courseRepository=courseRepository;
     }
+
+    @Transactional
     public StudentResponse createStudent(StudentRequest studentRequest){
         Student student=new Student();
         student.setName(studentRequest.getName());
@@ -48,12 +51,19 @@ public class StudentService{
             courses.add(course);
         }
         student.setCourses(courses);
-        
         Student savedStudent=studentRepository.save(student);
         return convertToStudentResponse(savedStudent);
     }
+
+
     public List<StudentResponse> getAllStudents(){
         return studentRepository.findAll()
+        .stream()
+        .map(this::convertToStudentResponse)
+        .toList();
+    }
+    public List<StudentResponse> getAllStudentsWithDepartments(){
+        return studentRepository.findAllWithDepartment()
         .stream()
         .map(this::convertToStudentResponse)
         .toList();
@@ -147,7 +157,10 @@ public class StudentService{
         response.setName(student.getName());
         response.setCourse(student.getCourse());
         response.setAge(student.getAge());
-        response.setDepartment(student.getDepartment());
+        if (student.getDepartment() != null) {
+            response.setDepartmentId(student.getDepartment().getId());
+            response.setDepartmentName(student.getDepartment().getName());
+        }       
         List<CourseResponse> courseResponses = new ArrayList<>();
         for (Course course:student.getCourses()){
             CourseResponse courseResponse=new CourseResponse();

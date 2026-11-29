@@ -1,7 +1,5 @@
 package com.ankit.student_api.dto;
 
-import com.ankit.student_api.model.Department;
-import com.ankit.student_api.dto.CourseResponse;
 import java.util.List;
 
 public class StudentResponse {
@@ -9,7 +7,8 @@ public class StudentResponse {
     private String name;
     private String course;
     private int age;
-    private Department department;
+    private Long departmentId;
+    private String departmentName;
     private List<CourseResponse> courses;
     
     public List<CourseResponse> getCourses() {
@@ -43,11 +42,19 @@ public class StudentResponse {
         this.age = age;
     }
 
-    public Department getDepartment() {
-        return department;
+    public Long getDepartmentId() {
+        return departmentId;
     }
 
-    public void setDepartment(Department department) {
-        this.department = department;
+    public void setDepartmentId(Long departmentId) {
+        this.departmentId = departmentId;
+    }
+
+    public String getDepartmentName() {
+        return departmentName;
+    }
+
+    public void setDepartmentName(String departmentName) {
+        this.departmentName = departmentName;
     }
 }

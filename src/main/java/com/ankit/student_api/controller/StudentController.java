@@ -1,8 +1,13 @@
 package com.ankit.student_api.controller;
 
 import java.net.URI;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.core.env.Environment;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,13 +18,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.ankit.student_api.AppInfo;
 import com.ankit.student_api.dto.StudentRequest;
 import com.ankit.student_api.dto.StudentResponse;
 import com.ankit.student_api.model.Student;
 import com.ankit.student_api.service.StudentService;
-import org.springframework.data.domain.Page;
+
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 
@@ -27,6 +32,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 public class StudentController {
     private final StudentService studentService;
+    private final AppInfo appInfo;
+    private final Environment environment;
 
     @GetMapping("/hello")
     public String hello() {
@@ -37,14 +44,27 @@ public class StudentController {
     public ResponseEntity<List<StudentResponse>>getAllStudents() {
         return ResponseEntity.ok(studentService.getAllStudents());
     }
+    @GetMapping("/students-with-departments")
+    public ResponseEntity<List<StudentResponse>>getAllStudentsWithDepartments() {
+        return ResponseEntity.ok(studentService.getAllStudentsWithDepartments());
+    }
 
     @GetMapping("/students/{id}")
     public ResponseEntity<StudentResponse> getStudentById(@PathVariable Long id) {
         return ResponseEntity.ok(studentService.getStudentById(id));
     }
 
+    @GetMapping("/students/app-info")
+    public ResponseEntity<Map<String,String>> getAppInfo() {
+        Map<String,String> info= new HashMap<>();
+        info.put("appName",appInfo.getAppName());
+        info.put("appVersion",appInfo.getAppVersion());
+        return ResponseEntity.ok(info);
+    }
+    
+
     @PostMapping("/students")
-    public ResponseEntity<StudentResponse> createStudent(@Valid @RequestBody StudentRequest studentRequest) { 
+    public ResponseEntity<StudentResponse> createStudent(@Valid @RequestBody StudentRequest studentRequest){ 
         StudentResponse student=studentService.createStudent(studentRequest);
         URI location=ServletUriComponentsBuilder
         .fromCurrentRequest()
@@ -87,6 +107,13 @@ public class StudentController {
         return ResponseEntity.ok(studentService.getStudentsSortedByAge());
     }
 
+    @GetMapping("/profile")
+    public ResponseEntity<String> getActiveProfile() {
+        return ResponseEntity.ok(
+            Arrays.toString(environment.getActiveProfiles())
+        );
+    }
+
     
     @PutMapping("/students/{id}")
     public ResponseEntity<StudentResponse> updateStudent(
@@ -102,7 +129,9 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
     
-    public StudentController(StudentService studentService){
+    public StudentController(StudentService studentService,AppInfo appInfo,Environment environment){
         this.studentService=studentService;
+        this.appInfo=appInfo;
+        this.environment=environment;
     }
 }

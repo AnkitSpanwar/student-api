@@ -6,6 +6,8 @@ import com.ankit.student_api.model.Course;
 import com.ankit.student_api.repository.CourseRepository;
 import com.ankit.student_api.dto.CourseRequest;
 import com.ankit.student_api.dto.CourseResponse;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.util.*;
 
@@ -43,6 +45,5 @@ public class CourseService {
         courseResponse.setCourseName(course.getCourseName());
         return courseResponse;
     }   
-
     
 }

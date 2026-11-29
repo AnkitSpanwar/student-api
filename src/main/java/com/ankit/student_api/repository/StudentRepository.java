@@ -18,6 +18,8 @@ public interface StudentRepository extends JpaRepository<Student, Long>{
     List<Student> findAdultStudents(@Param("age") int age);
     @Query(value="SELECT * FROM student WHERE age>:age",nativeQuery = true)
     List<Student> findStudentByNativeAge(@Param("age")int age);
+    @Query("SELECT s FROM Student s JOIN FETCH s.department JOIN FETCH s.courses")
+    List<Student> findAllWithDepartment();
 
 
 }
