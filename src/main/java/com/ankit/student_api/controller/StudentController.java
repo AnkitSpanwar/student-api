@@ -45,6 +45,7 @@ public class StudentController {
     @GetMapping("/students")
     public ResponseEntity<List<StudentResponse>>getAllStudents() {
         
+         log.info("Fetching all students");
         return ResponseEntity.ok(studentService.getAllStudents());
 
     }

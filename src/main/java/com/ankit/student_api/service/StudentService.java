@@ -59,7 +59,7 @@ public class StudentService{
 
 
     public List<StudentResponse> getAllStudents(){
-        
+         log.info("Fetching all students");
         return studentRepository.findAll()
         .stream()
         .map(this::convertToStudentResponse)
