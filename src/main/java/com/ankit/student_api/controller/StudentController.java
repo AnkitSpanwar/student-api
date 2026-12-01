@@ -70,6 +70,7 @@ public class StudentController {
 
     @PostMapping("/students")
     public ResponseEntity<StudentResponse> createStudent(@Valid @RequestBody StudentRequest studentRequest){ 
+        log.info("Received student creation request");
         StudentResponse student=studentService.createStudent(studentRequest);
         URI location=ServletUriComponentsBuilder
         .fromCurrentRequest()

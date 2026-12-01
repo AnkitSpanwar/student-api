@@ -36,6 +36,7 @@ public class StudentService{
 
     @Transactional
     public StudentResponse createStudent(StudentRequest studentRequest){
+        log.debug("Processing student creation");
         Student student=new Student();
         student.setName(studentRequest.getName());
         student.setAge(studentRequest.getAge());
