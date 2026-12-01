@@ -2,6 +2,8 @@ package com.ankit.student_api.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -57,6 +59,7 @@ public class StudentService{
 
 
     public List<StudentResponse> getAllStudents(){
+        
         return studentRepository.findAll()
         .stream()
         .map(this::convertToStudentResponse)
@@ -173,4 +176,6 @@ public class StudentService{
 
         return response;
     }
+
+    Logger log=LoggerFactory.getLogger(StudentService.class);
 }

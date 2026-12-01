@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -42,7 +44,9 @@ public class StudentController {
 
     @GetMapping("/students")
     public ResponseEntity<List<StudentResponse>>getAllStudents() {
+        
         return ResponseEntity.ok(studentService.getAllStudents());
+
     }
     @GetMapping("/students-with-departments")
     public ResponseEntity<List<StudentResponse>>getAllStudentsWithDepartments() {
@@ -134,4 +138,8 @@ public class StudentController {
         this.appInfo=appInfo;
         this.environment=environment;
     }
+
+    private static final Logger log=
+            LoggerFactory.getLogger(StudentController.class);
+            
 }
