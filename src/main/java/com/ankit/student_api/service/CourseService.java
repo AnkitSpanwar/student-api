@@ -6,6 +6,7 @@ import com.ankit.student_api.model.Course;
 import com.ankit.student_api.repository.CourseRepository;
 import com.ankit.student_api.dto.CourseRequest;
 import com.ankit.student_api.dto.CourseResponse;
+import com.ankit.student_api.mapper.CourseMapper;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
 
@@ -28,22 +29,13 @@ public class CourseService {
         Course newCourse = new Course();
         newCourse.setCourseName(courseRequest.getCourseName());
         Course savedCourse=courseRepository.save(newCourse);
-        return convertToCourseResponse(savedCourse); 
+        return CourseMapper.toResponse(savedCourse); 
     }
     public List<CourseResponse> getAllCourses()
     {
         return courseRepository.findAll()
             .stream()
-            .map(this::convertToCourseResponse)
+            .map(CourseMapper::toResponse)
             .toList();
     }
-
-    public CourseResponse convertToCourseResponse(Course course)
-    {
-        CourseResponse courseResponse= new CourseResponse();
-        courseResponse.setCourseId(course.getCourseId());
-        courseResponse.setCourseName(course.getCourseName());
-        return courseResponse;
-    }   
-    
 }

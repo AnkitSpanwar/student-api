@@ -27,10 +27,11 @@ import com.ankit.student_api.model.Student;
 import com.ankit.student_api.service.StudentService;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 
 
-
+@Slf4j 
 @RestController
 public class StudentController {
     private final StudentService studentService;
@@ -139,9 +140,5 @@ public class StudentController {
         this.studentService=studentService;
         this.appInfo=appInfo;
         this.environment=environment;
-    }
-
-    private static final Logger log=
-            LoggerFactory.getLogger(StudentController.class);
-            
+    }       
 }

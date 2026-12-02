@@ -22,17 +22,18 @@ import com.ankit.student_api.model.Student;
 import com.ankit.student_api.repository.CourseRepository;
 import com.ankit.student_api.repository.DepartmentRepository;
 import com.ankit.student_api.repository.StudentRepository;
+import com.ankit.student_api.mapper.CourseMapper;
+import com.ankit.student_api.mapper.StudentMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j 
+@RequiredArgsConstructor
 @Service
 public class StudentService{
     private final StudentRepository studentRepository;
     private final DepartmentRepository departmentRepository;
     private final CourseRepository courseRepository;
-
-    public StudentService(StudentRepository studentRepository,DepartmentRepository departmentRepository,CourseRepository courseRepository,CourseService courseService) {
-        this.studentRepository=studentRepository;
-        this.departmentRepository=departmentRepository;
-        this.courseRepository=courseRepository;
-    }
 
     @Transactional
     public StudentResponse createStudent(StudentRequest studentRequest){
@@ -55,7 +56,7 @@ public class StudentService{
         }
         student.setCourses(courses);
         Student savedStudent=studentRepository.save(student);
-        return convertToStudentResponse(savedStudent);
+        return StudentMapper.toResponse(savedStudent);
     }
 
 
@@ -63,13 +64,13 @@ public class StudentService{
          log.info("Fetching all students");
         return studentRepository.findAll()
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
     public List<StudentResponse> getAllStudentsWithDepartments(){
         return studentRepository.findAllWithDepartment()
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
     
@@ -77,48 +78,48 @@ public class StudentService{
     {
         Pageable pageable=PageRequest.of(page,size);
         Page<Student> studentPage=studentRepository.findAll(pageable);
-        return studentPage.map(this::convertToStudentResponse);
+        return studentPage.map(StudentMapper::toResponse);
     }
     public Page<StudentResponse> getStudentsPaginatedAndSorted(int page, int size)
     {
         Pageable pageable = PageRequest.of(page,size,Sort.by("age").descending().and(Sort.by("id").ascending()));
         Page<Student> studentPage =studentRepository.findAll(pageable);
-        return studentPage.map(this::convertToStudentResponse);
+        return studentPage.map(StudentMapper::toResponse);
     }
 
     public List<StudentResponse> getStudentsByAgeGreaterThan(int age)
     {
         return studentRepository.findByAgeGreaterThan(age)
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
     public List<StudentResponse> getStudentsByNativeAge(int age)
     {
         return studentRepository.findStudentByNativeAge(age)
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
      public List<StudentResponse> getAdultStudents(int age)
     {
         return studentRepository.findAdultStudents(age)
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
      public List<StudentResponse> getStudentsByCourseName(String course)
     {
         return studentRepository.findByCourse(course)
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
     public List<StudentResponse> getStudentsByName(String name)
     {
         return studentRepository.findByName(name)
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
     public StudentResponse updateStudent(Long Id,Student updatedStudent){
@@ -131,7 +132,7 @@ public class StudentService{
         existingStudent.setAge(updatedStudent.getAge());
         existingStudent.setCourse(updatedStudent.getCourse());
         Student savedStudent = studentRepository.save(existingStudent);
-        return convertToStudentResponse(savedStudent);
+        return StudentMapper.toResponse(savedStudent);
     }
      public void deleteStudent(Long id){
         Student student =studentRepository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Student not found"));
@@ -142,7 +143,7 @@ public class StudentService{
      public StudentResponse getStudentById(Long id) {
         Student student= studentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Student not found"));
-                return convertToStudentResponse(student);
+                return StudentMapper.toResponse(student);
     }
     
     public List<StudentResponse> getStudentsSortedByAge(){
@@ -150,33 +151,8 @@ public class StudentService{
         .and(Sort.by("name").ascending());
         return studentRepository.findAll(sort)
         .stream()
-        .map(this::convertToStudentResponse)
+        .map(StudentMapper::toResponse)
         .toList();
     }
 
-
-    public StudentResponse convertToStudentResponse(Student student) {
-        StudentResponse response = new StudentResponse();
-        response.setId(student.getId());
-        response.setName(student.getName());
-        response.setCourse(student.getCourse());
-        response.setAge(student.getAge());
-        if (student.getDepartment() != null) {
-            response.setDepartmentId(student.getDepartment().getId());
-            response.setDepartmentName(student.getDepartment().getName());
-        }       
-        List<CourseResponse> courseResponses = new ArrayList<>();
-        for (Course course:student.getCourses()){
-            CourseResponse courseResponse=new CourseResponse();
-            courseResponse.setCourseId(course.getCourseId());
-            courseResponse.setCourseName(course.getCourseName());
-            courseResponses.add(courseResponse);
-        }
-        response.setCourses(courseResponses);
-
-
-        return response;
-    }
-
-    Logger log=LoggerFactory.getLogger(StudentService.class);
 }

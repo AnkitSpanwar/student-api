@@ -12,7 +12,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ResponseStatusException;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler {
     
@@ -60,6 +62,4 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
-    private static final Logger log=
-        LoggerFactory.getLogger(GlobalExceptionHandler.class);
 }

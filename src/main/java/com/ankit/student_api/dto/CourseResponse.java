@@ -1,5 +1,8 @@
 package com.ankit.student_api.dto;
 
+import lombok.Builder;
+
+@Builder 
 public class CourseResponse {
 
     private Long courseId;
