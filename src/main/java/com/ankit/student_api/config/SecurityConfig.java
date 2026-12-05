@@ -1,10 +1,18 @@
 package com.ankit.student_api.config;
 
+import java.util.List;
+
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
@@ -15,8 +23,43 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .anyRequest().authenticated());
         http.httpBasic(Customizer.withDefaults());
-        return http.build();
 
+        http.csrf(csrf -> csrf.disable());
+        http.cors(Customizer.withDefaults());
+        return http.build();
     }
 
-}
+    @Bean 
+    public CorsConfigurationSource corsConfigurationSource(){
+        CorsConfiguration config = new CorsConfiguration();
+          config.setAllowedOrigins(List.of("http://Localhost:3000"));
+          config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+          config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+
+          UrlBasedCorsConfigurationSource source= new UrlBasedCorsConfigurationSource();
+          source.registerCorsConfiguration("/**",config);
+          return source;
+    }
+
+    @Bean 
+    public PasswordEncoder passwordEncoder(){
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean 
+    public CommandLineRunner testPasswordEncoder(PasswordEncoder encoder){
+        return args->{
+            String password="ankit";
+            String hash1=encoder.encode(password);
+            String hash2=encoder.encode(password);
+
+            System.out.println("Hash1: "+hash1);
+            System.out.println("Hash2: "+hash2);
+
+            System.out.println(encoder.matches(password, hash1));
+            System.out.println(encoder.matches(password, hash2));
+            System.out.println(encoder.matches("wrongPassword", hash1));
+            System.out.println(encoder.encode(password).equals(hash1));
+        };
+    }
+} 
