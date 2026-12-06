@@ -47,21 +47,4 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
     }
-
-    @Bean 
-    public CommandLineRunner testPasswordEncoder(PasswordEncoder encoder){
-        return args->{
-            String password="ankit";
-            String hash1=encoder.encode(password);
-            String hash2=encoder.encode(password);
-
-            System.out.println("Hash1: "+hash1);
-            System.out.println("Hash2: "+hash2);
-
-            System.out.println(encoder.matches(password, hash1));
-            System.out.println(encoder.matches(password, hash2));
-            System.out.println(encoder.matches("wrongPassword", hash1));
-            System.out.println(encoder.encode(password).equals(hash1));
-        };
-    }
 } 
