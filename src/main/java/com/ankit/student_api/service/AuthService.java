@@ -11,6 +11,10 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
 import com.ankit.student_api.model.User;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import com.ankit.student_api.dto.LoginRequest;
 
 @Slf4j 
 @RequiredArgsConstructor 
@@ -19,6 +23,8 @@ public class AuthService {
     
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     public void registerUser(RegisterRequest request){
         String username=request.getUsername();
@@ -46,8 +52,17 @@ public class AuthService {
         }
 
     }
-
     
+        public String loginUser(LoginRequest request) {
+            Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                    request.getUsername(),
+                    request.getPassword()
+                )
+            );
+
+            return jwtService.generateJwtToken(authentication.getName());
+        }
 
 
 }

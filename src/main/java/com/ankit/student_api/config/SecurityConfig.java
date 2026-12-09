@@ -1,8 +1,9 @@
 package com.ankit.student_api.config;
 
+import com.ankit.student_api.service.CustomUserDetailsService;
+import com.ankit.student_api.service.JwtService;
 import java.util.List;
 
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -10,32 +11,51 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import com.ankit.student_api.filter.JwtAuthenticationFilter;
+import com.ankit.student_api.service.JwtService;
+import com.ankit.student_api.service.CustomUserDetailsService;
 
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+
+import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,JwtService jwtService,CustomUserDetailsService customUserDetailsService) throws Exception {
 
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST,"/auth/register").permitAll()
+                .requestMatchers(HttpMethod.POST,"/auth/login").permitAll()
                 .anyRequest().authenticated());
-        http.httpBasic(Customizer.withDefaults());
 
-        http.csrf(csrf -> csrf.disable());
+        http.httpBasic(basic->basic.disable());
+        http.formLogin(form->form.disable());        http.csrf(csrf -> csrf.disable());
         http.cors(Customizer.withDefaults());
+        http.addFilterBefore(new JwtAuthenticationFilter(jwtService,customUserDetailsService), UsernamePasswordAuthenticationFilter.class);
+        
+        http.sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+        http.exceptionHandling(exception->
+            exception.authenticationEntryPoint((request,response,authException)->
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)));
+
         return http.build();
     }
 
     @Bean 
     public CorsConfigurationSource corsConfigurationSource(){
         CorsConfiguration config = new CorsConfiguration();
-          config.setAllowedOrigins(List.of("http://Localhost:3000"));
-          config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+          config.setAllowedOrigins(List.of("http://localhost:3000"));
+          config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE","PATCH","OPTIONS"));
           config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 
           UrlBasedCorsConfigurationSource source= new UrlBasedCorsConfigurationSource();
@@ -47,4 +67,11 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
     }
+
+    @Bean 
+    public AuthenticationManager authenticationManager(
+        AuthenticationConfiguration configuration) throws Exception{
+                return configuration.getAuthenticationManager();
+            }
+
 } 
