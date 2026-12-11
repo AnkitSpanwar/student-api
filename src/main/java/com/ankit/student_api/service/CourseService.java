@@ -1,5 +1,6 @@
 package com.ankit.student_api.service;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import com.ankit.student_api.model.Course;
@@ -23,7 +24,7 @@ public class CourseService {
     {
         this.courseRepository=courseRepository;
     }
-
+     @PreAuthorize("hasRole('ADMIN')")
     public CourseResponse createCourse(CourseRequest courseRequest)
     {
         Course newCourse = new Course();
@@ -31,6 +32,7 @@ public class CourseService {
         Course savedCourse=courseRepository.save(newCourse);
         return CourseMapper.toResponse(savedCourse); 
     }
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public List<CourseResponse> getAllCourses()
     {
         return courseRepository.findAll()

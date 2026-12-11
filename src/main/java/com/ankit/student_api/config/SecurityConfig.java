@@ -18,6 +18,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+
 import com.ankit.student_api.filter.JwtAuthenticationFilter;
 import com.ankit.student_api.service.JwtService;
 import com.ankit.student_api.service.CustomUserDetailsService;
@@ -26,16 +28,29 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.config.http.SessionCreationPolicy;
 
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+
+@EnableMethodSecurity
 @Configuration
 public class SecurityConfig {
-
+    
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,JwtService jwtService,CustomUserDetailsService customUserDetailsService) throws Exception {
 
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST,"/auth/register").permitAll()
-                .requestMatchers(HttpMethod.POST,"/auth/login").permitAll()
-                .anyRequest().authenticated());
+                .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET,"/students/**","/courses/**","/departments/**")
+                .hasAnyRole("ADMIN","USER")
+                .requestMatchers(HttpMethod.PUT,"/students/**","/courses/**","/departments/**")
+                .hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST,"/students/**","/courses/**","/departments/**")
+                .hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH,"/students/**","/courses/**","/departments/**")
+                .hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE,"/students/**","/courses/**","/departments/**")
+                .hasRole("ADMIN")
+                .anyRequest().denyAll());
 
         http.httpBasic(basic->basic.disable());
         http.formLogin(form->form.disable());        http.csrf(csrf -> csrf.disable());

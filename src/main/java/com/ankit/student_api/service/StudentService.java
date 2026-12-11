@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,6 +37,7 @@ public class StudentService{
     private final CourseRepository courseRepository;
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public StudentResponse createStudent(StudentRequest studentRequest){
         log.debug("Processing student creation");
         Student student=new Student();
@@ -59,7 +61,7 @@ public class StudentService{
         return StudentMapper.toResponse(savedStudent);
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     public List<StudentResponse> getAllStudents(){
          log.info("Fetching all students");
         return studentRepository.findAll()
@@ -67,19 +69,23 @@ public class StudentService{
         .map(StudentMapper::toResponse)
         .toList();
     }
+    @PreAuthorize("hasRole('ADMIN')")
     public List<StudentResponse> getAllStudentsWithDepartments(){
         return studentRepository.findAllWithDepartment()
         .stream()
         .map(StudentMapper::toResponse)
         .toList();
     }
-    
+
+    @PreAuthorize("hasRole('ADMIN')")
     public Page<StudentResponse> getStudentsPaginated(int page, int size)
     {
         Pageable pageable=PageRequest.of(page,size);
         Page<Student> studentPage=studentRepository.findAll(pageable);
         return studentPage.map(StudentMapper::toResponse);
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
     public Page<StudentResponse> getStudentsPaginatedAndSorted(int page, int size)
     {
         Pageable pageable = PageRequest.of(page,size,Sort.by("age").descending().and(Sort.by("id").ascending()));
@@ -87,6 +93,7 @@ public class StudentService{
         return studentPage.map(StudentMapper::toResponse);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<StudentResponse> getStudentsByAgeGreaterThan(int age)
     {
         return studentRepository.findByAgeGreaterThan(age)
@@ -115,6 +122,7 @@ public class StudentService{
         .map(StudentMapper::toResponse)
         .toList();
     }
+    @PreAuthorize("hasRole('ADMIN')")
     public List<StudentResponse> getStudentsByName(String name)
     {
         return studentRepository.findByName(name)
@@ -122,6 +130,8 @@ public class StudentService{
         .map(StudentMapper::toResponse)
         .toList();
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
     public StudentResponse updateStudent(Long Id,Student updatedStudent){
         Student existingStudent = studentRepository.findById(Id)
         .orElseThrow(() -> new ResponseStatusException(
@@ -139,7 +149,8 @@ public class StudentService{
         studentRepository.delete(student);
 
     }
- 
+
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
      public StudentResponse getStudentById(Long id) {
         Student student= studentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Student not found"));

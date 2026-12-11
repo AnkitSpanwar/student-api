@@ -1,0 +1,6 @@
+name: New Environment
+values:
+  - key: USER_TOKEN
+    secret: true
+  - key: ADMIN_TOKEN
+    value: ''

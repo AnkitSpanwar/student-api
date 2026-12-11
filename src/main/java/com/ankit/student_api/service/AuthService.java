@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import com.ankit.student_api.dto.LoginRequest;
+import com.ankit.student_api.model.Role;
 
 @Slf4j 
 @RequiredArgsConstructor 
@@ -42,6 +43,7 @@ public class AuthService {
         User newUser=new User();
         newUser.setUsername(username);
         newUser.setPassword(passwordEncoder.encode(password));
+        newUser.setRole(Role.USER);
         try{
             userRepository.save(newUser);
         }catch(DataIntegrityViolationException e){
