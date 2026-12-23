@@ -29,8 +29,14 @@ import com.ankit.student_api.service.StudentService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 
+@SecurityRequirement(name="bearerAuth")
 @Slf4j 
 @RestController
 public class StudentController {
@@ -43,6 +49,10 @@ public class StudentController {
         return "hello from my student API!";
     }
 
+    @Operation(
+    summary = "Retrieve all students",
+    description = "Returns a list of students available in the database"
+    )
     @GetMapping("/students")
     public ResponseEntity<List<StudentResponse>>getAllStudents() {
         
@@ -50,16 +60,34 @@ public class StudentController {
         return ResponseEntity.ok(studentService.getAllStudents());
 
     }
+
+    @Operation(
+    summary = "Retrieve all students with departments",
+    description = "Returns a list of students with departments available in the database"
+    )
     @GetMapping("/students-with-departments")
     public ResponseEntity<List<StudentResponse>>getAllStudentsWithDepartments() {
         return ResponseEntity.ok(studentService.getAllStudentsWithDepartments());
     }
 
+    @Operation(
+    summary = "Retrieve a particular student with ID",
+    description = "Returns a student with a particular ID number"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200",description = "student retrieved successfully"),
+        @ApiResponse(responseCode="401",description="Missing or invalid authentication"),
+        @ApiResponse(responseCode="404",description="student not found with the provided ID")
+    })
     @GetMapping("/students/{id}")
     public ResponseEntity<StudentResponse> getStudentById(@PathVariable Long id) {
         return ResponseEntity.ok(studentService.getStudentById(id));
     }
 
+    @Operation(
+    summary = "Retrieve API app name and version",
+    description = "Returns studentAPI's app name and version"
+    )
     @GetMapping("/students/app-info")
     public ResponseEntity<Map<String,String>> getAppInfo() {
         Map<String,String> info= new HashMap<>();
@@ -68,7 +96,17 @@ public class StudentController {
         return ResponseEntity.ok(info);
     }
     
-
+    @Operation(
+    summary = "Create a student",
+    description = "Create new student and their details"
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "201",description = "student created successfully"),
+        @ApiResponse(responseCode="400",description="Invalid request data"),
+        @ApiResponse(responseCode="401",description="Missing or invalid authentication"),
+        @ApiResponse(responseCode="403",description="User does not have ADMIN permissions"),
+        @ApiResponse(responseCode="404",description="Course or department not found")
+    })
     @PostMapping("/students")
     public ResponseEntity<StudentResponse> createStudent(@Valid @RequestBody StudentRequest studentRequest){ 
         log.info("Received student creation request");
@@ -130,6 +168,10 @@ public class StudentController {
         return ResponseEntity.ok(studentService.updateStudent(id,student));
     }
     
+    @ApiResponse(
+        responseCode = "204",
+        description = "student deleted successfully"
+    )
     @DeleteMapping("/students/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id){
         studentService.deleteStudent(id);

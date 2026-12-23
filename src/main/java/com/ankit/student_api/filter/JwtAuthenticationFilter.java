@@ -17,9 +17,14 @@ import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
 
+import lombok.extern.slf4j.Slf4j;
+
+
 
 import org.springframework.security.core.userdetails.UserDetails;
 
+
+@Slf4j
 @RequiredArgsConstructor 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -37,9 +42,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String username;
         try{
             username=jwtService.extractUsername(token);
-        }catch(JwtException | IllegalArgumentException e)
-        {
-            filterChain.doFilter(request,response);
+        }catch (JwtException | IllegalArgumentException e) {
+            log.warn("JWT validation failed: {}", e.getClass().getSimpleName());
+            filterChain.doFilter(request, response);
             return;
         }
         if(username!=null && SecurityContextHolder.getContext().getAuthentication()==null){
@@ -47,7 +52,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try{
                 userDetails=userDetailsService.loadUserByUsername(username);
             }
-            catch(UsernameNotFoundException e){
+            catch (UsernameNotFoundException e) {
+                log.warn("JWT user not found in database");
                 filterChain.doFilter(request, response);
                 return;
             }

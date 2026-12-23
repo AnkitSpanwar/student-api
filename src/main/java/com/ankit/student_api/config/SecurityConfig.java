@@ -29,6 +29,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import jakarta.servlet.DispatcherType;
 
 @EnableMethodSecurity
 @Configuration
@@ -38,8 +39,14 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,JwtService jwtService,CustomUserDetailsService customUserDetailsService) throws Exception {
 
         http.authorizeHttpRequests(auth -> auth
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/swagger-ui.html").permitAll()
+                .requestMatchers(HttpMethod.GET, "/swagger-ui/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "//v3/api-docs").permitAll()
+                .requestMatchers(HttpMethod.GET, "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/v3/api-docs.yaml").permitAll()
                 .requestMatchers(HttpMethod.GET,"/students/**","/courses/**","/departments/**")
                 .hasAnyRole("ADMIN","USER")
                 .requestMatchers(HttpMethod.PUT,"/students/**","/courses/**","/departments/**")

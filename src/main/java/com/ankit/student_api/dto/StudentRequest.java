@@ -7,15 +7,42 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class StudentRequest {
+
+    @Schema(
+        description="Name of student",
+        example="xyz"
+    )
     @NotBlank 
     private String name;
+
+    @Schema(
+        description="Age of student(greater than 18)",
+        example="18"
+    )
     @Positive 
     private int age;
+
+    @Schema(
+        description="Course name",
+        example="BCA"
+    )
     @NotBlank 
     private String course;
+
+    @Schema(
+        description="Department ID",
+        example="1"
+    )
     @NotNull(message="Department ID is required!")
     private Long departmentId;
+
+    @Schema(
+        description="Course IDs",
+        example="[1,2]"
+    )
     private List<Long> courseIds = new ArrayList<>();
 
     public String getName() {
