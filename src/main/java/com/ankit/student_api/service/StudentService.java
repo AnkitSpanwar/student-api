@@ -61,7 +61,9 @@ public class StudentService{
         return StudentMapper.toResponse(savedStudent);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public List<StudentResponse> getAllStudents(){
          log.info("Fetching all students");
         return studentRepository.findAll()

@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.GET, "/swagger-ui/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "//v3/api-docs").permitAll()
+                .requestMatchers(HttpMethod.GET, "/v3/api-docs").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v3/api-docs.yaml").permitAll()
                 .requestMatchers(HttpMethod.GET,"/students/**","/courses/**","/departments/**")
